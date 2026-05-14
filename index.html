@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Priyal Files — A 19-Year Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1612;
+    --parchment: #f5f0e8;
+    --warm: #c4a882;
+    --gold: #d4a853;
+    --rust: #8b4513;
+    --muted: #6b5c4a;
+    --cream: #faf7f2;
+    --dark-film: #0d0b09;
+    --accent: #c17f3e;
+    --soft-red: #9b3a2a;
+    --film-grain: rgba(0,0,0,0.03);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark-film);
+    color: var(--parchment);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 35px; height: 35px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.6;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.4;
+  }
+
+  /* ─── LOADING SCREEN ─── */
+  #loader {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 9990;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(10px, 2vw, 14px);
+    letter-spacing: 8px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeIn 0.5s 0.3s forwards;
+  }
+  .loader-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 64px);
+    font-weight: 900;
+    color: white;
+    text-align: center;
+    line-height: 1.1;
+    opacity: 0;
+    animation: fadeIn 0.5s 0.7s forwards;
+  }
+  .loader-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--warm);
+    font-style: italic;
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeIn 0.5s 1s forwards;
+  }
+  .loader-bar-wrap {
+    width: min(300px, 70vw);
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin-top: 50px;
+    opacity: 0;
+    animation: fadeIn 0.5s 1.2s forwards;
+  }
+  .loader-bar {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    animation: loadBar 2s 1.4s ease forwards;
+  }
+  .loader-percent {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+    letter-spacing: 3px;
+    opacity: 0;
+    animation: fadeIn 0.5s 1.2s forwards;
+  }
+  .loader-note {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    margin-top: 30px;
+    letter-spacing: 2px;
+    opacity: 0;
+    animation: fadeIn 0.5s 1.5s forwards;
+  }
+  @keyframes loadBar { to { width: 100%; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(13,11,9,0.9), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex; gap: 30px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    position: relative;
+    background: radial-gradient(ellipse at center, #1a1208 0%, #0d0b09 70%);
+    overflow: hidden;
+  }
+
+  .hero-bg-lines {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(196,168,130,0.03) 80px, rgba(196,168,130,0.03) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(196,168,130,0.03) 80px, rgba(196,168,130,0.03) 81px);
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(9px, 1.5vw, 12px);
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: slideUp 0.8s 3.5s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 9vw, 110px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    color: white;
+    opacity: 0;
+    animation: slideUp 0.9s 3.7s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.5vw, 24px);
+    color: var(--warm);
+    font-style: italic;
+    margin-top: 20px;
+    opacity: 0;
+    animation: slideUp 0.9s 3.9s forwards;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    margin-top: 50px;
+    opacity: 0;
+    animation: slideUp 0.9s 4.1s forwards;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero-meta-item {
+    text-align: center;
+  }
+  .hero-meta-item .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .hero-meta-item .value {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 28px);
+    color: white;
+    font-weight: 700;
+  }
+  .hero-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--muted);
+    opacity: 0.4;
+    align-self: center;
+  }
+  .scroll-cue {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s 4.5s forwards;
+  }
+  .scroll-cue span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: clamp(60px, 10vw, 120px) clamp(20px, 6vw, 80px);
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  /* ─── CLASSIFICATION ─── */
+  #classification {
+    background: var(--ink);
+    border-top: 1px solid rgba(196,168,130,0.1);
+  }
+
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: rgba(196,168,130,0.1);
+    border: 1px solid rgba(196,168,130,0.1);
+    margin-top: 50px;
+  }
+
+  .class-item {
+    background: var(--ink);
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .class-item:hover { background: #201a14; }
+  .class-item::before {
+    content: attr(data-num);
+    position: absolute;
+    top: 20px; right: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+  .class-item-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .class-item-value {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 2.5vw, 22px);
+    color: white;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .class-item-note {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── STATS ─── */
+  #stats {
+    background: #100e0c;
+  }
+
+  .stats-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2vw, 20px);
+    font-style: italic;
+    color: var(--warm);
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 60px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+  }
+
+  .stat-card {
+    border: 1px solid rgba(196,168,130,0.15);
+    padding: 30px 24px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(196,168,130,0.02);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(196,168,130,0.4);
+  }
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-unit {
+    font-size: 18px;
+    color: var(--warm);
+  }
+  .stat-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  /* ─── DOCUMENTARY REEL ─── */
+  #docureel {
+    background: var(--ink);
+  }
+
+  .reel-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 50px;
+    border: 1px solid rgba(196,168,130,0.1);
+  }
+
+  .reel-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    border-bottom: 1px solid rgba(196,168,130,0.08);
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .reel-item:last-child { border-bottom: none; }
+  .reel-item:hover { background: rgba(196,168,130,0.03); }
+
+  .reel-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 28px 20px;
+    border-right: 1px solid rgba(196,168,130,0.08);
+    display: flex;
+    align-items: flex-start;
+    letter-spacing: 2px;
+  }
+
+  .reel-content {
+    padding: 28px 30px;
+  }
+
+  .reel-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .reel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 700;
+    color: white;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .reel-body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ─── PATCH NOTES ─── */
+  #patchnotes {
+    background: #0a0806;
+  }
+
+  .patch-header {
+    background: var(--ink);
+    border: 1px solid rgba(196,168,130,0.15);
+    padding: 20px 24px;
+    margin-bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .patch-version {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .patch-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .patch-body {
+    border: 1px solid rgba(196,168,130,0.15);
+    border-top: none;
+    padding: 30px;
+  }
+
+  .patch-section {
+    margin-bottom: 30px;
+  }
+  .patch-section:last-child { margin-bottom: 0; }
+
+  .patch-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+  .patch-type.new { background: rgba(100, 200, 100, 0.15); color: #6dcc6d; }
+  .patch-type.fixed { background: rgba(200, 150, 50, 0.15); color: var(--gold); }
+  .patch-type.known-bugs { background: rgba(200, 80, 80, 0.15); color: #cc6d6d; }
+  .patch-type.unchanged { background: rgba(150, 150, 150, 0.1); color: var(--muted); }
+
+  .patch-list {
+    list-style: none;
+  }
+  .patch-list li {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(196,168,130,0.05);
+    line-height: 1.6;
+    display: flex;
+    gap: 12px;
+  }
+  .patch-list li::before {
+    content: '→';
+    color: var(--gold);
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── TESTIMONY ─── */
+  #testimony {
+    background: var(--ink);
+  }
+
+  .testimony-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 50px;
+  }
+
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .quote-card {
+    border: 1px solid rgba(196,168,130,0.1);
+    padding: 30px;
+    position: relative;
+    background: rgba(196,168,130,0.02);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .quote-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(196,168,130,0.3);
+  }
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 60px;
+    color: var(--gold);
+    opacity: 0.3;
+    line-height: 0.5;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2vw, 20px);
+    font-style: italic;
+    color: white;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .quote-source {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .quote-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ─── INCIDENT REPORT ─── */
+  #incidents {
+    background: #0d0b09;
+  }
+
+  .incident-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 50px;
+  }
+
+  .incident-card {
+    border: 1px solid rgba(196,168,130,0.1);
+    background: var(--ink);
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .incident-card:hover { transform: translateY(-4px); }
+
+  .incident-header {
+    background: rgba(196,168,130,0.05);
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(196,168,130,0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .incident-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+  .incident-severity {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .sev-high { background: rgba(200,80,80,0.2); color: #cc6d6d; }
+  .sev-med { background: rgba(200,150,50,0.2); color: var(--gold); }
+  .sev-low { background: rgba(100,200,100,0.2); color: #6dcc6d; }
+
+  .incident-body { padding: 24px 20px; }
+  .incident-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 12px;
+  }
+  .incident-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .incident-verdict {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--warm);
+    text-transform: uppercase;
+    border-top: 1px solid rgba(196,168,130,0.1);
+    padding-top: 14px;
+  }
+
+  /* ─── TIMELINE ─── */
+  #timeline {
+    background: var(--ink);
+  }
+
+  .timeline-wrap {
+    position: relative;
+    margin-top: 60px;
+    padding-left: clamp(30px, 5vw, 60px);
+  }
+  .timeline-wrap::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    opacity: 0.3;
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 50px;
+    padding-left: 30px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 6px;
+    width: 9px; height: 9px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(212,168,83,0.2);
+  }
+
+  .timeline-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .timeline-event {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .timeline-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 500px;
+  }
+
+  /* ─── ACHIEVEMENTS ─── */
+  #achievements {
+    background: #0a0806;
+  }
+
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 50px;
+  }
+
+  .achievement {
+    border: 1px solid rgba(196,168,130,0.1);
+    padding: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(196,168,130,0.02);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .achievement:hover {
+    border-color: var(--gold);
+    background: rgba(212,168,83,0.05);
+    transform: translateX(4px);
+  }
+  .achievement-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    filter: grayscale(0.3);
+  }
+  .achievement-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .achievement-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .achievement-pts {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-top: 6px;
+  }
+
+  /* ─── LADO SECTION ─── */
+  #lado {
+    background: #080604;
+    text-align: center;
+    padding: clamp(80px, 15vw, 160px) clamp(20px, 6vw, 80px);
+  }
+
+  .lado-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .lado-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 8vw, 90px);
+    font-weight: 900;
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 30px;
+    line-height: 1;
+  }
+
+  .lado-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.5vw, 26px);
+    color: rgba(255,255,255,0.7);
+    font-style: italic;
+    max-width: 700px;
+    margin: 0 auto 20px;
+    line-height: 1.7;
+  }
+
+  .lado-note {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  .lado-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 40px auto;
+    opacity: 0.4;
+  }
+
+  /* ─── EASTER EGG ─── */
+  #easter-egg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px;
+  }
+  #easter-egg.visible { display: flex; }
+  .egg-close {
+    position: absolute;
+    top: 20px; right: 30px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    letter-spacing: 3px;
+  }
+  .egg-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .egg-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2vw, 22px);
+    color: white;
+    font-style: italic;
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  /* ─── FINALE ─── */
+  #finale {
+    background: linear-gradient(to bottom, #080604, #000);
+    text-align: center;
+    padding: clamp(80px, 15vw, 160px) clamp(20px, 6vw, 80px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .finale-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212,168,83,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .finale-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .finale-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 7vw, 80px);
+    font-weight: 900;
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 30px;
+  }
+
+  .finale-title em { 
+    font-style: italic; 
+    color: var(--gold); 
+  }
+
+  .finale-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.5vw, 26px);
+    color: rgba(255,255,255,0.7);
+    font-style: italic;
+    max-width: 750px;
+    margin: 0 auto 40px;
+    line-height: 1.8;
+  }
+
+  .finale-sig {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--warm);
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+
+  .finale-sig-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--muted);
+  }
+
+  .finale-credits {
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(196,168,130,0.1);
+  }
+
+  .credits-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .credits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .credit-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 1.8vw, 18px);
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+  }
+
+  .credit-item strong {
+    color: rgba(255,255,255,0.7);
+    font-style: normal;
+  }
+
+  .final-stamp {
+    margin-top: 60px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: rgba(196,168,130,0.2);
+    text-transform: uppercase;
+  }
+
+  /* ─── TYPEWRITER ─── */
+  .typewriter {
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 2px solid var(--gold);
+    animation: typewriter-blink 1s step-end infinite;
+  }
+  @keyframes typewriter-blink {
+    50% { border-color: transparent; }
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── KONAMI / SECRET ─── */
+  .secret-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(196,168,130,0.15);
+    text-align: center;
+    padding: 20px;
+    cursor: default;
+    transition: color 0.5s;
+  }
+  .secret-hint:hover { color: rgba(196,168,130,0.4); }
+
+  /* ─── POPUP TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--ink);
+    border: 1px solid var(--gold);
+    padding: 16px 24px;
+    z-index: 800;
+    max-width: 280px;
+    transform: translateX(120%);
+    transition: transform 0.4s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .toast-body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.5;
+  }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .reel-item { grid-template-columns: 50px 1fr; }
+    .reel-num { padding: 20px 12px; }
+    .reel-content { padding: 20px 16px; }
+    .hero-divider { display: none; }
+    .hero-meta { gap: 24px; }
+    .patch-header { flex-direction: column; gap: 8px; align-items: flex-start; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark-film); }
+  ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+  /* ─── DADA SECTION ─── */
+  #dada-section {
+    background: var(--ink);
+    border-top: 1px solid rgba(196,168,130,0.08);
+    border-bottom: 1px solid rgba(196,168,130,0.08);
+    padding: clamp(60px, 10vw, 120px) clamp(20px, 6vw, 80px);
+  }
+
+  .dada-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 50px;
+  }
+
+  @media (max-width: 700px) {
+    .dada-grid { grid-template-columns: 1fr; }
+  }
+
+  .dada-box {
+    border: 1px solid rgba(196,168,130,0.12);
+    padding: 30px;
+  }
+
+  .dada-box-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .dada-box-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2vw, 20px);
+    color: rgba(255,255,255,0.8);
+    font-style: italic;
+    line-height: 1.8;
+  }
+
+  /* animated counter */
+  .count-num {
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-title">🏆 Achievement Unlocked</div>
+  <div class="toast-body" id="toast-body">—</div>
+</div>
+
+<!-- EASTER EGG OVERLAY -->
+<div id="easter-egg">
+  <div class="egg-close" onclick="closeEgg()">[ CLOSE ]</div>
+  <div class="egg-title">🎤 Classified Footage</div>
+  <div class="egg-body">
+    Sources confirm that at approximately 11:47 PM on a school night, Subject PRIYAL was discovered singing the wrong lyrics to a Taylor Swift song — loudly, confidently, and with full eye contact — while her brother was trying to sleep.<br><br>
+    When confronted, Subject responded: <em>"Ama yaar, let me sleep!"</em><br><br>
+    She was the one not sleeping. This remains unexplained.
+  </div>
+  <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:3px;margin-top:30px;">CASE FILE #047 — STILL OPEN</div>
+</div>
+
+<!-- ═══════════════════ LOADING SCREEN ═══════════════════ -->
+<div id="loader">
+  <div class="loader-logo">Priyal Productions · Est. 2006</div>
+  <div class="loader-title">The Priyal Files</div>
+  <div class="loader-sub">A 19-Year Study in Chaos, Drama & Unconditional Love</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar"></div>
+  </div>
+  <div class="loader-percent" id="loader-pct">0%</div>
+  <div class="loader-note">Loading memories · Please do not interrupt the subject</div>
+</div>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<nav>
+  <div class="nav-logo">The Priyal Files</div>
+  <ul class="nav-links">
+    <li><a href="#classification">Profile</a></li>
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#incidents">Incidents</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#finale">Finale</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-eyebrow">A Documentary · 19 Years in the Making</div>
+  <h1 class="hero-title">The<br><em>Priyal</em><br>Files</h1>
+  <p class="hero-subtitle">Subject: Moti. Channo. Lado. Bhopa Singh. A Force of Nature.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="label">Subject Age</span>
+      <span class="value">19</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">
+      <span class="label">Chaos Level</span>
+      <span class="value">∞</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">
+      <span class="label">Tears Shed</span>
+      <span class="value">~∞</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">
+      <span class="label">Hours Getting Ready</span>
+      <span class="value">3+</span>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll to begin</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ CLASSIFICATION ═══════════════════ -->
+<section id="classification">
+  <div class="section-label">File 001</div>
+  <h2 class="section-title reveal">Subject<br>Classification</h2>
+  <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2vw,19px);font-style:italic;color:var(--warm);max-width:600px;line-height:1.7;margin-top:16px;">
+    After 19 years of rigorous field observation, researchers have compiled the following official profile. All findings are peer-reviewed. Mostly by Dada.
+  </p>
+
+  <div class="class-grid reveal">
+    <div class="class-item" data-num="01">
+      <div class="class-item-label">Primary Designation</div>
+      <div class="class-item-value">Priyal</div>
+      <div class="class-item-note">Legal name. Rarely used. Mostly by teachers and people who don't know her yet.</div>
+    </div>
+    <div class="class-item" data-num="02">
+      <div class="class-item-label">Operational Alias</div>
+      <div class="class-item-value">Moti</div>
+      <div class="class-item-note">Assigned by Dada. Non-negotiable. Used with maximum affection and minimum mercy.</div>
+    </div>
+    <div class="class-item" data-num="03">
+      <div class="class-item-label">Family Code Name</div>
+      <div class="class-item-value">Lado</div>
+      <div class="class-item-note">Papa's word for her. The most honest one. Always will be.</div>
+    </div>
+    <div class="class-item" data-num="04">
+      <div class="class-item-label">Bua Classification</div>
+      <div class="class-item-value">Channo</div>
+      <div class="class-item-note">Bestowed by Bua with full dramatic authority.</div>
+    </div>
+    <div class="class-item" data-num="05">
+      <div class="class-item-label">Historical Title</div>
+      <div class="class-item-value">Bhopa Singh</div>
+      <div class="class-item-note">Papa's field name — awarded for unprecedented consistency in emotional waterworks. Still earning it daily.</div>
+    </div>
+    <div class="class-item" data-num="06">
+      <div class="class-item-label">Current Status</div>
+      <div class="class-item-value">Version 19.0</div>
+      <div class="class-item-note">Mass Comm student. Freelancer. Intern (unpaid, but iconic). Content creator — for herself only.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ STATS ═══════════════════ -->
+<section id="stats">
+  <div class="section-label">File 002</div>
+  <h2 class="section-title reveal">Quantified<br>Field Data</h2>
+  <p class="stats-intro reveal">
+    The following metrics represent 19 years of behavioral data, collected without the subject's consent, primarily during late-night gossip sessions that were supposed to be sleeping hours.
+  </p>
+
+  <div class="stats-grid reveal">
+    <div class="stat-card">
+      <div class="stat-number"><span class="count-num" data-target="3">0</span><span class="stat-unit">hrs</span></div>
+      <div class="stat-desc">Average preparation time<br>for any outing, including trips to buy milk</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number"><span class="count-num" data-target="12">0</span></div>
+      <div class="stat-desc">Noon — estimated earliest<br>documented wake-up time (weekdays)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number"><span class="count-num" data-target="47">0</span><span class="stat-unit">%</span></div>
+      <div class="stat-desc">Of all items she touches that turn out<br>to be the most expensive option</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number"><span class="count-num" data-target="0">0</span></div>
+      <div class="stat-desc">Inner thoughts that remain inner.<br>All expressions are fully external.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">∞</div>
+      <div class="stat-desc">School gossip delivered at<br>11 PM to brother trying to sleep</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number"><span class="count-num" data-target="19">0</span></div>
+      <div class="stat-desc">Years of being the most chaotic,<br>most loved person in the room</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ DOCUMENTARY REEL ═══════════════════ -->
+<section id="docureel">
+  <div class="section-label">File 003</div>
+  <h2 class="section-title reveal">Behavioral<br>Observations</h2>
+  <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2vw,19px);font-style:italic;color:var(--warm);max-width:600px;line-height:1.7;margin-top:16px;">
+    Documented patterns observed over 19 years of continuous field study.
+  </p>
+
+  <div class="reel-items reveal">
+    <div class="reel-item">
+      <div class="reel-num">001</div>
+      <div class="reel-content">
+        <div class="reel-tag">Morning Behavior</div>
+        <div class="reel-title">The Noon Emergence Protocol</div>
+        <div class="reel-body">Subject demonstrates a remarkable resistance to the concept of mornings. Despite extensive research, no alarm clock has been found capable of defeating her. Scientists theorize she runs on a biological clock calibrated to a timezone no one else can access. Researchers have named this timezone: <em>Priyal Standard Time (PST-12)</em>.</div>
+      </div>
+    </div>
+    <div class="reel-item">
+      <div class="reel-num">002</div>
+      <div class="reel-content">
+        <div class="reel-tag">Communication Pattern</div>
+        <div class="reel-title">The "Ama Yaar" Verbal Reflex</div>
+        <div class="reel-body">Field recordings confirm that the phrase <em>"Ama yaar"</em> functions as a universal emotional punctuation mark — appearing in moments of frustration, shock, minor inconvenience, major inconvenience, and also when someone breathes near her. Variant: <em>"Mumma/Dada yaar"</em> deployed when a higher authority is required.</div>
+      </div>
+    </div>
+    <div class="reel-item">
+      <div class="reel-num">003</div>
+      <div class="reel-content">
+        <div class="reel-tag">Economic Behavior</div>
+        <div class="reel-title">The Luxury Selection Anomaly</div>
+        <div class="reel-body">In a phenomenon that has baffled economists, Subject consistently gravitates toward the most expensive item in any category — without reading the price tag. Researchers believe this is not intentional. They believe this is her superpower. Papa knew. He bought it anyway.</div>
+      </div>
+    </div>
+    <div class="reel-item">
+      <div class="reel-num">004</div>
+      <div class="reel-content">
+        <div class="reel-tag">Social Duality</div>
+        <div class="reel-title">The Introvert-Extrovert Paradox</div>
+        <div class="reel-body">Among close allies, Subject is loud, expressive, dramatically emotional, and physically incapable of hiding what she's thinking — her face broadcasts every thought in real-time, 4K, no filter. Around strangers? She becomes a completely different organism. Quiet. Shy. Almost suspiciously normal. Researchers are still investigating.</div>
+      </div>
+    </div>
+    <div class="reel-item">
+      <div class="reel-num">005</div>
+      <div class="reel-content">
+        <div class="reel-tag">Musical Behavior</div>
+        <div class="reel-title">The Wrong Lyrics Phenomenon</div>
+        <div class="reel-body">Subject has been documented singing Taylor Swift songs with maximum confidence and incorrect lyrics, at high volume, during hours designated for sleeping. When the correct lyrics are provided, she argues. She is always wrong. She never accepts this.</div>
+      </div>
+    </div>
+    <div class="reel-item">
+      <div class="reel-num">006</div>
+      <div class="reel-content">
+        <div class="reel-tag">Sibling Dynamics</div>
+        <div class="reel-title">The Gossip Intelligence Network</div>
+        <div class="reel-body">From ages 8-14, Subject operated an informal intelligence agency — delivering complete, detailed, and unasked-for reports on school politics at approximately 11 PM every night. Dada was the reluctant recipient. These briefings were thorough. They were also very funny. He will never fully admit this.</div>
+      </div>
+    </div>
+    <div class="reel-item" onclick="showEgg()" style="cursor:pointer;">
+      <div class="reel-num">007</div>
+      <div class="reel-content">
+        <div class="reel-tag">🔒 Classified</div>
+        <div class="reel-title">REDACTED — Click to Unlock</div>
+        <div class="reel-body">This file has been classified pending review. Clearance level required: anyone who remembers the incident. You know which one.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ PATCH NOTES ═══════════════════ -->
+<section id="patchnotes" style="background:#0a0806;">
+  <div class="section-label">File 004</div>
+  <h2 class="section-title reveal">Version 19.0<br>Patch Notes</h2>
+  <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2vw,19px);font-style:italic;color:var(--warm);max-width:600px;line-height:1.7;margin-top:16px;">
+    Official changelog for PRIYAL v19.0 — released today, after 19 years of beta testing.
+  </p>
+
+  <div style="max-width:700px;margin-top:50px;" class="reveal">
+    <div class="patch-header">
+      <div class="patch-version">PRIYAL · VERSION 19.0</div>
+      <div class="patch-date">RELEASE DATE: TODAY · HAPPY BIRTHDAY</div>
+    </div>
+    <div class="patch-body">
+
+      <div class="patch-section">
+        <span class="patch-type new">✦ New Features</span>
+        <ul class="patch-list">
+          <li>Secured actual internship — unpaid, but the era has begun</li>
+          <li>Freelancing skills now operational and generating real results</li>
+          <li>Mass Comm degree progression: on track, impressively so</li>
+          <li>Private vlog archive growing — a cinematic universe only she has seen</li>
+          <li>Emotional depth unlocked at new level — previously only available to close contacts</li>
+        </ul>
+      </div>
+
+      <div class="patch-section">
+        <span class="patch-type fixed">⟳ Improvements</span>
+        <ul class="patch-list">
+          <li>Gunda mode has been retired — mostly. Collar-grabbing era: closed (allegedly)</li>
+          <li>Gossip delivery now occurs at slightly more reasonable hours</li>
+          <li>Slightly less likely to believe everything Dada says (progress)</li>
+          <li>Rohit Saraf obsession: stable, manageable, not going anywhere</li>
+        </ul>
+      </div>
+
+      <div class="patch-section">
+        <span class="patch-type known-bugs">⚠ Known Bugs (Unfixed)</span>
+        <ul class="patch-list">
+          <li>Getting ready time remains at 3 hours. No patch incoming.</li>
+          <li>Dish-leaving behavior: persistent. Resistant to all interventions.</li>
+          <li>Cry.exe still triggers at minimal provocation — a raised eyebrow is sufficient</li>
+          <li>"Ama yaar" frequency: uncontrolled. Possibly hardcoded.</li>
+          <li>Sleeping until noon: developers have given up. Working as intended.</li>
+          <li>Price-tag blindness: chronic. Economists remain baffled.</li>
+        </ul>
+      </div>
+
+      <div class="patch-section">
+        <span class="patch-type unchanged">— Unchanged Since v1.0</span>
+        <ul class="patch-list">
+          <li>Being the most emotionally real person in any room she enters</li>
+          <li>Having her Dada's back when it actually matters</li>
+          <li>Being Papa ki pari — some things don't need updating</li>
+          <li>Making people feel genuinely seen when she loves them</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ INCIDENTS ═══════════════════ -->
+<section id="incidents">
+  <div class="section-label">File 005</div>
+  <h2 class="section-title reveal">Incident<br>Reports</h2>
+  <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2vw,19px);font-style:italic;color:var(--warm);max-width:600px;line-height:1.7;margin-top:16px;">
+    Officially documented events from the field. All incidents are true. The severity ratings are generous.
+  </p>
+
+  <div class="incident-cards reveal">
+    <div class="incident-card">
+      <div class="incident-header">
+        <span class="incident-id">INC-001</span>
+        <span class="incident-severity sev-high">HIGH DRAMA</span>
+      </div>
+      <div class="incident-body">
+        <div class="incident-title">The Collar Incident</div>
+        <div class="incident-desc">Field agent (Dada) observed Subject physically holding a classmate by the collar on school premises. Subject, when asked, provided no explanation deemed satisfactory. The classmate reportedly had it coming. This was never confirmed.</div>
+        <div class="incident-verdict">Verdict: Iconic. Unexpectedly iconic.</div>
+      </div>
+    </div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <span class="incident-id">INC-002</span>
+        <span class="incident-severity sev-med">MEDIUM CHAOS</span>
+      </div>
+      <div class="incident-body">
+        <div class="incident-title">The Sibling Intelligence Briefings</div>
+        <div class="incident-desc">For approximately 6 years, Subject delivered unsolicited, comprehensive gossip reports to Dada every night at 11 PM. Dada was trying to sleep. Subject showed no awareness of this. The briefings were, objectively, very entertaining. Dada denies enjoying them.</div>
+        <div class="incident-verdict">Verdict: Dada definitely enjoyed them.</div>
+      </div>
+    </div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <span class="incident-id">INC-003</span>
+        <span class="incident-severity sev-low">LOW SEVERITY</span>
+      </div>
+      <div class="incident-body">
+        <div class="incident-title">The Taylor Swift Lyric Dispute</div>
+        <div class="incident-desc">Subject has been documented, on multiple occasions, singing incorrect Taylor Swift lyrics with complete conviction, at high volume. When presented with the actual lyrics, Subject disputed them. Subject was wrong every time. This pattern continues.</div>
+        <div class="incident-verdict">Verdict: Taylor herself would be confused.</div>
+      </div>
+    </div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <span class="incident-id">INC-004</span>
+        <span class="incident-severity sev-high">ECONOMIC IMPACT</span>
+      </div>
+      <div class="incident-body">
+        <div class="incident-title">The Price Tag Blindness Case</div>
+        <div class="incident-desc">Across numerous documented shopping excursions, Subject has demonstrated an uncanny — almost supernatural — ability to select the single most expensive item in any category. Experts have studied this. No explanation has been found. Papa thought it was hilarious.</div>
+        <div class="incident-verdict">Verdict: Consistent. Remarkably consistent.</div>
+      </div>
+    </div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <span class="incident-id">INC-005</span>
+        <span class="incident-severity sev-med">ONGOING DISPUTE</span>
+      </div>
+      <div class="incident-body">
+        <div class="incident-title">The Dish Situation</div>
+        <div class="incident-desc">Dishes exist. Subject uses them. They do not return to the kitchen. This has been ongoing for years. It shows no signs of resolution. Researchers have classified this as a long-term behavioral constant, not a bug. It is a feature of having Priyal in your life.</div>
+        <div class="incident-verdict">Verdict: Case permanently open.</div>
+      </div>
+    </div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <span class="incident-id">INC-006</span>
+        <span class="incident-severity sev-low">BILATERAL</span>
+      </div>
+      <div class="incident-body">
+        <div class="incident-title">The Sibling Wars (Ongoing)</div>
+        <div class="incident-desc">Subject and Dada maintain a documented history of fighting over everything — remote controls, sleep times, truth of made-up childhood facts Dada invented, and the correct lyrics to songs. Both parties have each other's back the moment it matters. This is not a contradiction. This is just how it works.</div>
+        <div class="incident-verdict">Verdict: Wouldn't have it any other way.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TESTIMONY ─── -->
+<section id="testimony">
+  <div class="section-label">File 006</div>
+  <h2 class="section-title reveal">Expert<br>Testimony</h2>
+  <p class="testimony-intro reveal">Statements collected from those closest to the subject. All witnesses are credible. Mostly.</p>
+
+  <div class="quotes-grid reveal">
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text">She used to follow me everywhere and believe every single thing I told her. I may have abused this power slightly. I regret nothing.</div>
+      <div class="quote-source">Dada</div>
+      <div class="quote-role">Elder Brother · Lifelong Chaos Witness</div>
+    </div>
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text">Channo is Channo. There's no one else like her. That's just the truth.</div>
+      <div class="quote-source">Bua</div>
+      <div class="quote-role">Aunt · Assigned Channo</div>
+    </div>
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text">She's the most expressive person I know. You always know exactly what she's feeling — she physically cannot hide it.</div>
+      <div class="quote-source">Pari</div>
+      <div class="quote-role">Best Friend · Field Observer</div>
+    </div>
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text">Once you're in her circle, she's fiercely loyal. Like, actually fiercely. Remember the collar thing.</div>
+      <div class="quote-source">Gracy</div>
+      <div class="quote-role">Best Friend · Witness to History</div>
+    </div>
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text">She will cry. At everything. And somehow you end up crying too. It's a talent.</div>
+      <div class="quote-source">Maitri</div>
+      <div class="quote-role">Best Friend · Emotional Support Provider</div>
+    </div>
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text">Ama yaar. She literally says that for everything. Spilled water? Ama yaar. Missed a bus? Ama yaar. Someone breathed wrong? Ama yaar.</div>
+      <div class="quote-source">Hifza</div>
+      <div class="quote-role">Best Friend · Linguistic Researcher</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TIMELINE ─── -->
+<section id="timeline">
+  <div class="section-label">File 007</div>
+  <h2 class="section-title reveal">The Official<br>Timeline</h2>
+  <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2vw,19px);font-style:italic;color:var(--warm);max-width:600px;line-height:1.7;margin-top:16px;">
+    Key events in the 19-year history of PRIYAL, documented chronologically.
+  </p>
+
+  <div class="timeline-wrap reveal">
+    <div class="timeline-item">
+      <div class="timeline-year">2006 · Year Zero</div>
+      <div class="timeline-event">Priyal Enters the World</div>
+      <div class="timeline-desc">The family gains a new member. Papa gets a Lado. Dada gets a shadow who will follow him everywhere for the next decade. Nobody fully understands what has happened yet.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2007–2012 · The Copying Era</div>
+      <div class="timeline-event">The Great Imitation Period</div>
+      <div class="timeline-desc">Subject begins following Dada everywhere. She copies everything — his words, his actions, his lies (which she believes completely). This is the era when Dada discovers he can convince her of anything. This is power. This is responsibility. He uses both poorly.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2012–2016 · The Intelligence Era</div>
+      <div class="timeline-event">The Nightly Gossip Briefings Begin</div>
+      <div class="timeline-desc">Every night at 11 PM, Subject delivers complete intelligence reports on school affairs to Dada. He is trying to sleep. She is wide awake. The reports are detailed. They are funny. He pretends to be annoyed. He is not.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">Undated · The Gunda Era</div>
+      <div class="timeline-event">The Collar Incident</div>
+      <div class="timeline-desc">Dada witnesses Subject holding a classmate by the collar. No context was provided then. No context has been provided since. The classmate presumably survived. This remains one of the great mysteries of our time.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">Ongoing · The Soft Era</div>
+      <div class="timeline-event">The Bhopa Singh Chronicles</div>
+      <div class="timeline-desc">Papa begins calling her Bhopa Singh for her extraordinary capacity for tears. It is a nickname delivered with complete love and maximum comedy. She cries about this too, probably. He buys her things anyway. This is their language.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2023–2025 · The Growth Era</div>
+      <div class="timeline-event">She Starts Building Something Real</div>
+      <div class="timeline-desc">Mass Comm. Freelancing. Her first internship — unpaid, but it's the beginning. Private vlogs. Fictional boys. Taylor Swift on loop. She is figuring it out, loudly, expressively, and in her own time. Which is approximately noon.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">Today · Version 19.0</div>
+      <div class="timeline-event">She Turns 19</div>
+      <div class="timeline-desc">And the story is just getting good.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ ACHIEVEMENTS ─── -->
+<section id="achievements">
+  <div class="section-label">File 008</div>
+  <h2 class="section-title reveal">Achievements<br>Unlocked</h2>
+
+  <div class="achievements-grid reveal">
+    <div class="achievement" onclick="showToast('Papa Ki Pari — the original, the only.')">
+      <div class="achievement-icon">👑</div>
+      <div>
+        <div class="achievement-name">Papa Ki Pari</div>
+        <div class="achievement-desc">Achieved total Papa devotion. He bought everything she pointed at. A gift she was born with.</div>
+        <div class="achievement-pts">LEGENDARY · SINCE BIRTH</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('Collar grab certified. No further questions.')">
+      <div class="achievement-icon">🎖️</div>
+      <div>
+        <div class="achievement-name">Class Gunda (Retired)</div>
+        <div class="achievement-desc">Witnessed holding a classmate by the collar. Cause unknown. Effectiveness: confirmed.</div>
+        <div class="achievement-pts">RARE · RETIRED · LEGENDARY</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('She carried the entire class gossip ecosystem. Alone.')">
+      <div class="achievement-icon">📡</div>
+      <div>
+        <div class="achievement-name">Chief Intelligence Officer</div>
+        <div class="achievement-desc">Operated a nightly gossip network for 6+ years. Never missed a story. Never let Dada sleep on time.</div>
+        <div class="achievement-pts">EPIC · 2012–2018</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('Wrong words. Full confidence. Correct energy.')">
+      <div class="achievement-icon">🎤</div>
+      <div>
+        <div class="achievement-name">Wrong Lyrics, Full Confidence</div>
+        <div class="achievement-desc">Sang Taylor Swift with incorrect lyrics at maximum volume. Was corrected. Did not change.</div>
+        <div class="achievement-pts">COMMON · RECURRING</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('Not all internships pay in money. This one pays in character.')">
+      <div class="achievement-icon">💼</div>
+      <div>
+        <div class="achievement-name">The Unpaid but Iconic Intern</div>
+        <div class="achievement-desc">Secured internship at 19. No salary. Maximum rizz. The era has officially begun.</div>
+        <div class="achievement-pts">RARE · UNLOCKED AGE 19</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('A content creator for herself. The most honest kind.')">
+      <div class="achievement-icon">🎬</div>
+      <div>
+        <div class="achievement-name">Private Director</div>
+        <div class="achievement-desc">Creates vlogs no one has seen. A cinematic universe curated entirely for herself. Respect.</div>
+        <div class="achievement-pts">UNIQUE · ONGOING</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('She selects the expensive one every time. Without looking. Incredible.')">
+      <div class="achievement-icon">💸</div>
+      <div>
+        <div class="achievement-name">Luxury Selector (Passive)</div>
+        <div class="achievement-desc">Gravitates to the most expensive item in any category without reading the price tag. Every time.</div>
+        <div class="achievement-pts">CURSED · LEGENDARY</div>
+      </div>
+    </div>
+    <div class="achievement" onclick="showToast('Some people love loudly. She is one of them.')">
+      <div class="achievement-icon">❤️</div>
+      <div>
+        <div class="achievement-name">Emotionally Unavailable (for strangers) / Completely Available (for family)</div>
+        <div class="achievement-desc">The duality. Quiet with strangers. Full volume with people she loves. Zero in-between.</div>
+        <div class="achievement-pts">EPIC · HARDCODED</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ DADA SECTION ─── -->
+<section id="dada-section">
+  <div class="section-label">File 009</div>
+  <h2 class="section-title reveal">From<br>Dada</h2>
+
+  <div class="dada-grid reveal">
+    <div class="dada-box">
+      <div class="dada-box-label">The honest part</div>
+      <div class="dada-box-text">
+        You were annoying first. You followed me everywhere, copied everything I did, believed every lie I ever told you — and somehow that became the funniest, warmest part of growing up.<br><br>
+        We fight. We've always fought. Over dumb things, important things, things that are someone else's fault and we both blame each other for.<br><br>
+        And when it actually matters — you're there. Always. And so am I.
+      </div>
+    </div>
+    <div class="dada-box">
+      <div class="dada-box-label">The real part</div>
+      <div class="dada-box-text">
+        You're building something real now. The internship, the freelancing, the degree — you're doing it. Louder than necessary, later than scheduled, and probably while crying at a Taylor Swift song.<br><br>
+        But you're doing it.<br><br>
+        19 is just the beginning. And if your whole life ahead is half as chaotic and full as these first 19 years — you're going to be something, Moti.<br><br>
+        Happy Birthday. Go clean your dishes.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ LADO SECTION ─── -->
+<section id="lado">
+  <div class="lado-eyebrow">A Quiet Moment · File 010</div>
+  <div class="lado-title">Lado</div>
+  <div class="lado-divider"></div>
+  <p class="lado-quote">
+    "Papa ki pari" — it wasn't just a nickname. It was the way he looked at you. The way he bought whatever you pointed at without blinking. The way a single look from him could make you cry — not from fear, just from how much you loved him.
+  </p>
+  <div class="lado-divider"></div>
+  <p class="lado-note">
+    He called you Bhopa Singh with so much love in it that it was never really an insult. He called you Lado like it was the most natural word in the world. Because it was.<br><br>
+    He would have been here today. He is here today — in the way you laugh, in the way you feel everything all the way, in the way you are loved.<br><br>
+    Happy Birthday, Lado.
+  </p>
+</section>
+
+<!-- ═══════════════════ FINALE ─── -->
+<section id="finale">
+  <div class="finale-bg"></div>
+  <div class="finale-eyebrow">End Credits · File 011</div>
+
+  <h2 class="finale-title reveal">
+    Happy Birthday,<br><em>Priyal.</em>
+  </h2>
+
+  <p class="finale-body reveal">
+    19 years of drama, chaos, noise, wrong lyrics, midnight gossip, 3-hour getting-ready sessions, fictional boyfriends, and dishes that never made it back to the kitchen.<br><br>
+    19 years of someone who feels everything fully, loves fiercely, and refuses — absolutely refuses — to have a thought that stays inside her head.<br><br>
+    We wouldn't have it any other way.
+  </p>
+
+  <div class="reveal">
+    <div class="finale-sig">With love, chaos, and minimal regret —</div>
+    <div class="finale-sig-name">Dada &nbsp;·&nbsp; Always</div>
+  </div>
+
+  <div class="finale-credits reveal">
+    <div class="credits-title">Produced With Love By</div>
+    <div class="credits-list">
+      <div class="credit-item"><strong>Dada</strong> — Producer, Editor, Chaos Witness, Reluctant Gossip Recipient</div>
+      <div class="credit-item"><strong>Mumma</strong> — Executive Producer, the one who actually raised this</div>
+      <div class="credit-item"><strong>Bua</strong> — who gave us Channo</div>
+      <div class="credit-item"><strong>Papa</strong> — who gave us Lado, Bhopa Singh, and everything</div>
+      <div class="credit-item"><strong>Pari, Gracy, Maitri & Hifza</strong> — the ones who chose to be here</div>
+      <div class="credit-item"><strong>Taylor Swift</strong> — whose lyrics Priyal confidently gets wrong</div>
+      <div class="credit-item"><strong>Rohit Saraf</strong> — for his continued service to the cause</div>
+    </div>
+  </div>
+
+  <div class="final-stamp">The Priyal Files · v19.0 · A 19-Year Study · Ongoing</div>
+</section>
+
+<div class="secret-hint" id="secret-hint" onclick="triggerKonami()">· · · · ·</div>
+
+<script>
+  // ─── CURSOR ───
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 5}px, ${my - 5}px)`;
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) *.12;
+    ring.style.transform = `translate(${rx - 17}px, ${ry - 17}px)`;
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+  document.querySelectorAll('a, button, .reel-item, .achievement, .stat-card, .incident-card, .quote-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width = '50px'; ring.style.height = '50px'; ring.style.opacity = '1'; });
+    el.addEventListener('mouseleave', () => { ring.style.width = '35px'; ring.style.height = '35px'; ring.style.opacity = '0.6'; });
+  });
+
+  // ─── LOADER ───
+  let pct = 0;
+  const pctEl = document.getElementById('loader-pct');
+  const interval = setInterval(() => {
+    pct += Math.random() * 8 + 2;
+    if (pct >= 100) { pct = 100; clearInterval(interval); }
+    pctEl.textContent = Math.floor(pct) + '%';
+  }, 80);
+
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 3400);
+
+  // ─── SCROLL REVEAL ───
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ─── COUNTER ───
+  const counters = document.querySelectorAll('.count-num');
+  const countObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = parseInt(e.target.dataset.target);
+        let current = 0;
+        const step = target / 40;
+        const t = setInterval(() => {
+          current += step;
+          if (current >= target) { current = target; clearInterval(t); }
+          e.target.textContent = Math.floor(current);
+        }, 40);
+        countObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => countObs.observe(c));
+
+  // ─── TOAST ───
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-body').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // ─── EASTER EGG ───
+  function showEgg() {
+    document.getElementById('easter-egg').classList.add('visible');
+  }
+  function closeEgg() {
+    document.getElementById('easter-egg').classList.remove('visible');
+  }
+
+  // ─── SECRET KONAMI ───
+  function triggerKonami() {
+    document.getElementById('easter-egg').classList.add('visible');
+  }
+
+  // ─── KEYBOARD EASTER EGG ───
+  let typed = '';
+  document.addEventListener('keydown', e => {
+    typed += e.key.toLowerCase();
+    if (typed.includes('moti')) {
+      showToast('🎉 You found the secret! Moti mode: activated.');
+      document.body.style.transition = 'filter 0.5s';
+      document.body.style.filter = 'sepia(0.15)';
+      setTimeout(() => { document.body.style.filter = ''; }, 2000);
+      typed = '';
+    }
+    if (typed.includes('bhopa')) {
+      showToast('😭 Bhopa Singh has been summoned. Tears incoming.');
+      typed = '';
+    }
+    if (typed.length > 20) typed = '';
+  });
+
+  // ─── NAV SCROLL HIDE ───
+  let lastScroll = 0;
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    const current = window.scrollY;
+    if (current > lastScroll && current > 100) {
+      nav.style.transform = 'translateY(-100%)';
+      nav.style.transition = 'transform 0.4s ease';
+    } else {
+      nav.style.transform = 'translateY(0)';
+    }
+    lastScroll = current;
+  });
+</script>
+</body>
+</html>
